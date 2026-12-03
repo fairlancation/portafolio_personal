@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de la canasta básica | Portafolio</title>
+  <meta name="description" content="Programa en C que compara el ingreso mensual con el costo de la canasta básica">
+  <meta name="author" content="Cristian Kaled Rodríguez Carrillo">
+  <meta name="theme-color" content="#0d0e11">
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+  <script src="../assets/js/sitio.js" defer></script>
+</head>
+<body data-raiz="../" data-pagina="programacion/canasta-basica.html">
+<main class="contenido" id="contenido">
+
+  <h1>Calculadora de la canasta básica</h1>
+
+  <ul class="etiquetas">
+    <li class="etiqueta etiqueta--rojo">C</li>
+    <li class="etiqueta">struct</li>
+    <li class="etiqueta">Funciones</li>
+    <li class="etiqueta">Validación de entradas</li>
+    <li class="etiqueta">Menús interactivos</li>
+  </ul>
+
+  <table class="ficha">
+    <tbody>
+      <tr><th>Materia</th><td>Fundamentos de Programación</td></tr>
+      <tr><th>Lenguaje</th><td>C</td></tr>
+      <tr><th>Código fuente</th><td><a href="../assets/files/canasta-basica.c" download>Descargar <code>canasta-basica.c</code></a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>1) Objetivo</h2>
+  <p>Un programa de consola que:</p>
+  <ol>
+    <li>Pide el <strong>ingreso mensual</strong> del usuario y lo compara con el precio de la <strong>canasta básica</strong> (≈ $1,747.64).</li>
+    <li>Si el ingreso alcanza, muestra tres menús de productos con precios promedio de la <strong>SEDECO CDMX</strong>, donde el usuario elige productos y la cantidad en gramos:
+      <ul>
+        <li>Frutas, verduras y hortalizas (16 productos)</li>
+        <li>Cereales, leguminosas y derivados vegetales (10 productos)</li>
+        <li>Carnes y derivados animales (6 productos)</li>
+      </ul>
+    </li>
+    <li>Descuenta cada compra del presupuesto, se detiene si un producto lo rebasa y al final muestra el <strong>total gastado</strong>, el <strong>sobrante</strong> y la <strong>lista de productos</strong>.</li>
+  </ol>
+
+  <h2>2) Conceptos aplicados</h2>
+  <table>
+    <thead>
+      <tr><th>Concepto</th><th>Dónde se usa</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>typedef struct</code></td><td>Estructura <code>Producto</code> (número, nombre, unidad, precio) para crear tablas con distintos tipos de dato</td></tr>
+      <tr><td>Arreglos de estructuras</td><td>Las tres tablas de precios</td></tr>
+      <tr><td>Funciones</td><td><code>imprimirTabla</code>, <code>veriFloat</code>, <code>veriInt</code>, <code>rebasa</code>, <code>anadido</code></td></tr>
+      <tr><td>Validación de entradas</td><td>Revisar el resultado de <code>scanf</code>, limpiar el búfer y comprobar rangos</td></tr>
+      <tr><td>Formato de salida</td><td><code>printf</code> con anchos fijos (<code>%-22s</code>) y dos decimales (<code>%.2f</code>) para alinear la tabla</td></tr>
+      <tr><td>Variables globales de control</td><td><code>presupuesto</code>, <code>gasto</code> y <code>cerrar</code> para terminar los menús cuando se agota el presupuesto</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3) Fragmentos del código</h2>
+
+  <h3>Estructura y tabla de datos</h3>
+<pre data-lenguaje="c"><code>typedef struct {
+  int numero;
+  const char *producto;
+  const char *unidad;
+  float precio;
+} Producto;
+
+Producto preciosCDA[7] = {
+  {0, "Producto", "Unidad", 0.0},
+  {1, "Pechuga de Pollo", "1 kg", 121.38},
+  {2, "Bistec de Res", "1 kg", 229.25},
+  /* ... */
+};</code></pre>
+
+  <h3>Validación de números enteros dentro de un rango</h3>
+<pre data-lenguaje="c"><code>int veriInt(int min, int max) {
+  int valor = 0;
+  while (1) {
+    while (scanf("%d", &amp;valor) != 1) {
+      printf("\nIngresa un número entero válido: ");
+      while (getchar() != '\n'); // limpia el búfer
+    }
+    while (getchar() != '\n');
+    if (valor &lt; min || valor &gt; max) {
+      printf("\nOpción fuera de rango (%d - %d). Intenta de nuevo: ", min, max);
+    } else {
+      return valor;
+    }
+  }
+}</code></pre>
+
+  <h3>Precio proporcional a los gramos y control del presupuesto</h3>
+<pre data-lenguaje="c"><code>precio = precioo * (gramos / 1000);
+if (rebasa(precio) == 0) {
+  presupuesto -= precio;
+  gasto += precio;
+  productos[x] = productoo; x++;
+} else {
+  cerrar = 1; // ya no alcanza: se cierran los menús
+}</code></pre>
+
+  <details>
+    <summary>Ver la función que imprime las tablas</summary>
+<pre data-lenguaje="c"><code>void imprimirTabla(Producto tabla[], int filas) {
+  printf("%-6s | %-22s | %-8s | %s\n", "Número", "Producto", "Unidad", "Precio ($)");
+  for (int i = 1; i &lt; filas; i++) {
+    printf("%-6d | %-22s | %-8s | %.2f\n",
+           tabla[i].numero, tabla[i].producto, tabla[i].unidad, tabla[i].precio);
+  }
+  printf("----------------------------------------------------\n");
+}</code></pre>
+  </details>
+
+  <h2>4) Cómo compilarlo y ejecutarlo</h2>
+<pre data-lenguaje="bash"><code>gcc canasta-basica.c -o canasta
+./canasta</code></pre>
+
+  <h2>5) Conclusiones</h2>
+  <div class="pendiente">
+    [COMPLETAR MANUALMENTE: qué aprendiste con este proyecto y posibles mejoras]
+  </div>
+
+</main>
+</body>
+</html>

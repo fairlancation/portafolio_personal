@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MDP: rutas en la Red de Metro | Portafolio</title>
+  <meta name="description" content="Proceso de Decisión de Markov para calcular rutas en la red del Metro CDMX">
+  <meta name="author" content="Cristian Kaled Rodríguez Carrillo">
+  <meta name="theme-color" content="#0d0e11">
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+  <script src="../assets/js/sitio.js" defer></script>
+</head>
+<body data-raiz="../" data-pagina="logica/mdp-red-de-metro.html">
+<main class="contenido" id="contenido">
+
+  <h1>MDP: rutas en la Red de Metro</h1>
+
+  <ul class="etiquetas">
+    <li class="etiqueta">Python</li>
+    <li class="etiqueta">NetworkX</li>
+    <li class="etiqueta">pandas</li>
+    <li class="etiqueta">Matplotlib</li>
+    <li class="etiqueta etiqueta--rojo">Proceso de Decisión de Markov</li>
+    <li class="etiqueta etiqueta--rojo">Iteración de valores</li>
+  </ul>
+
+  <table class="ficha">
+    <tbody>
+      <tr><th>Materia</th><td>Lógica Matemática y Matemáticas Discretas</td></tr>
+      <tr><th>Lenguaje</th><td>Python</td></tr>
+      <tr><th>Datos usados</th><td>Distancias entre estaciones y afluencia de pasajeros por estación (archivos de Excel)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1) Objetivo</h2>
+  <p>Modelar el traslado entre dos estaciones del Metro CDMX como un <strong>Proceso de Decisión de Markov (MDP)</strong>. En cada estación, la "acción" es elegir a qué estación vecina avanzar, y el modelo calcula una <strong>política óptima</strong>: la mejor estación siguiente desde cualquier punto de la red hasta el destino.</p>
+
+  <h2>2) Modelo</h2>
+  <table>
+    <thead>
+      <tr><th>Elemento del MDP</th><th>En el proyecto</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Estados</strong></td><td>Estaciones de las líneas 1–9, A, B y 12</td></tr>
+      <tr><td><strong>Acciones</strong></td><td>Moverse a una estación vecina</td></tr>
+      <tr><td><strong>Recompensa</strong></td><td><code>−distancia / 2206</code> (la distancia del tramo, normalizada y en negativo para castigar los recorridos largos)</td></tr>
+      <tr><td><strong>Valor del destino</strong></td><td><code>V[destino] = 100</code></td></tr>
+      <tr><td><strong>Factor de descuento</strong></td><td><code>γ = 0.99</code></td></tr>
+      <tr><td><strong>Criterio de convergencia</strong></td><td><code>ε = 0.00001</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Hice <strong>dos versiones</strong> del modelo:</p>
+  <ol>
+    <li><strong>Determinista:</strong> cada movimiento siempre tiene éxito (probabilidad de transición = 1).</li>
+    <li><strong>Estocástica:</strong> la probabilidad de avanzar depende de la <strong>afluencia</strong> de cada estación. Con la afluencia se estima una tasa de llegada <code>λ</code>, de ella un tiempo de espera, y la probabilidad de transición es <code>1 / t_espera</code>. Si el movimiento falla, el pasajero se queda en la misma estación.</li>
+  </ol>
+
+  <h2>3) Construcción del grafo</h2>
+  <p>Cada línea se guarda como una lista ordenada de estaciones y se convierte en un camino del grafo. Las estaciones de transbordo quedan como un solo nodo compartido.</p>
+<pre data-lenguaje="python"><code>import networkx as nx
+import pandas as pd
+
+G = nx.Graph()
+metro_cdmx = {
+    "Línea 1": ["Pantitlán", "Zaragoza", "Gómez Farías", ..., "Tacubaya", "Observatorio"],
+    "Línea 2": ["Cuatro Caminos", "Panteones", "Tacuba", ..., "General Anaya", "Tasqueña"],
+    # ... líneas 3 a 9, A, B y 12
+}
+
+for linea, estaciones in metro_cdmx.items():
+    nx.add_path(G, estaciones, linea=linea)
+
+# Distancias entre estaciones como recompensa negativa normalizada
+df_distancias = pd.read_excel('metro.xlsx')
+for index, row in df_distancias.iterrows():
+    origen, destino = row['Origen'], row['Destino']
+    distancia = row['Longitud de interestación']
+    if G.has_edge(origen, destino):
+        G[origen][destino]['distancia'] = distancia
+        G[origen][destino]['recompensa'] = -distancia / 2206</code></pre>
+
+  <h2>4) Iteración de valores (versión estocástica)</h2>
+<pre data-lenguaje="python"><code>gamma = 0.99
+epsilon = 0.00001
+
+def mdp(G, destino):
+    V = {estacion: 0 for estacion in G.nodes()}
+    V[destino] = 100
+    while True:
+        delta = 0
+        for estacion in G.nodes():
+            if estacion == destino:
+                continue
+            valor_actual = V[estacion]
+            valores_esperados = []
+            for vecino in G.neighbors(estacion):
+                recompensa = G[estacion][vecino]['recompensa']
+                probabilidad = G.nodes[estacion]['transicion']
+                valor_exito = recompensa + gamma * V[vecino]
+                valor_fracaso = 0 + gamma * valor_actual
+                valores_esperados.append(
+                    probabilidad * valor_exito + (1 - probabilidad) * valor_fracaso
+                )
+            if valores_esperados:
+                V[estacion] = max(valores_esperados)
+            delta = max(delta, abs(valor_actual - V[estacion]))
+        if delta &lt; epsilon:
+            break
+    # ... después se obtiene la política: para cada estación, el vecino con mayor valor</code></pre>
+
+  <details>
+    <summary>Cálculo de la probabilidad de transición a partir de la afluencia</summary>
+<pre data-lenguaje="python"><code>df_afluencia = pd.read_excel('afluencia.xlsx')
+for index, row in df_afluencia.iterrows():
+    estacion = row['Estación']
+    afluencia = row['Afluencia']
+    if estacion in G:
+        lambda_s = afluencia * 5.3 / (312 * 6000)
+        t_espera = 2 * (1 + 1.5 * (lambda_s / 20) ** 2)
+        G.nodes[estacion]['transicion'] = 1 / t_espera</code></pre>
+  </details>
+
+  <h2>5) Resultados</h2>
+  <p>Ruta calculada de <strong>Tacubaya</strong> a <strong>Martín Carrera</strong> (las dos versiones dieron la misma ruta):</p>
+  <ol class="ruta">
+    <li>Tacubaya</li><li>Patriotismo</li><li>Chilpancingo</li><li>Centro Médico</li><li>Lázaro Cárdenas</li><li>Chabacano</li><li>Jamaica</li><li>Fray Servando</li><li>Candelaria</li><li>Morelos</li><li>Canal del Norte</li><li>Consulado</li><li>Bondojito</li><li>Talismán</li><li>Martín Carrera</li>
+  </ol>
+
+  <figure class="figura">
+    <img src="../assets/img/logica/mdp-deterministico.png" alt="Grafo del Metro CDMX con el valor esperado de cada estación, versión determinista" loading="lazy">
+    <figcaption><strong>Figura 1.</strong> Valores esperados del MDP, versión determinista (destino: Martín Carrera = 100). Las aristas tienen el color oficial de cada línea.</figcaption>
+  </figure>
+
+  <figure class="figura">
+    <img src="../assets/img/logica/mdp-estocastico.png" alt="Grafo del Metro CDMX con el valor esperado de cada estación, versión con afluencia" loading="lazy">
+    <figcaption><strong>Figura 2.</strong> Valores esperados del MDP, versión estocástica con probabilidades de transición calculadas a partir de la afluencia.</figcaption>
+  </figure>
+
+  <h2>6) Conclusiones</h2>
+  <div class="pendiente">
+    [COMPLETAR MANUALMENTE: conclusiones propias (por ejemplo, la diferencia entre la versión determinista y la estocástica)]
+  </div>
+
+</main>
+</body>
+</html>
