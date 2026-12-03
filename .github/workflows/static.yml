@@ -1,43 +1,68 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Publica el sitio estático (HTML, CSS y JavaScript) en GitHub Pages.
+# No usa Jekyll: los archivos del repositorio se publican tal cual.
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
+  # Se ejecuta con cada push a la rama main
   push:
     branches: ["main"]
 
-  # Allows you to run this workflow manually from the Actions tab
+  # Permite ejecutarlo a mano desde la pestaña Actions ("Run workflow")
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# Permisos del GITHUB_TOKEN necesarios para publicar en GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+# Solo un despliegue a la vez; no cancela uno que ya está en curso
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # 1) Empaqueta el sitio como artefacto "github-pages"
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+  contents: read
+  pages: write
+  id-token: write
+
+# Solo un despliegue a la vez; no cancela uno que ya está en curso
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # 1) Empaqueta el sitio como artefacto "github-pages"
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
+
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
-          # Upload entire repository
-          path: '.'
+          # Sube la raíz del repositorio (.git y .github se excluyen automáticamente)
+          path: "."
+
+  # 2) Publica el artefacto en un job separado, cuando el anterior ya terminó
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
