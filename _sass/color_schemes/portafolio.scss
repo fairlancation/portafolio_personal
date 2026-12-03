@@ -1,0 +1,40 @@
+// Esquema "portafolio": base oscura (negros y grises) con acentos azul y rojo.
+// Se parte del esquema oscuro de Just the Docs y se sobrescriben sus variables.
+@import "./color_schemes/dark";
+
+// ---- Paleta ----
+// Negros y grises
+$pf-negro:     #0d0e11;
+$pf-gris-900:  #15171c;
+$pf-gris-850:  #1b1e24;
+$pf-gris-800:  #22262d;
+$pf-gris-700:  #2e333c;
+$pf-gris-500:  #6b7280;
+$pf-gris-300:  #a8afba;
+$pf-gris-100:  #e6e8eb;
+// Rojo (paleta elegida: #E00034 / #b00028 / #FFD5DE)
+$pf-rojo:        #E00034;
+$pf-rojo-oscuro: #b00028;
+$pf-rojo-claro:  #FFD5DE;
+// Azul
+$pf-azul:        #3b8eff;
+$pf-azul-claro:  #7fb5ff;
+$pf-azul-oscuro: #1f5fbf;
+
+// ---- Variables del tema ----
+$color-scheme: dark;
+$body-background-color: $pf-gris-900;
+$body-heading-color: #ffffff;
+$body-text-color: $pf-gris-100;
+$link-color: $pf-azul-claro;
+$nav-child-link-color: $pf-gris-300;
+$sidebar-color: $pf-negro;
+$base-button-color: $pf-gris-800;
+$btn-primary-color: $pf-rojo;
+$code-background-color: $pf-gris-850;
+$code-linenumber-color: $pf-gris-500;
+$feedback-color: $pf-gris-850;
+$table-background-color: $pf-gris-850;
+$search-background-color: $pf-gris-800;
+$search-result-preview-color: $pf-gris-300;
+$border-color: $pf-gris-700;

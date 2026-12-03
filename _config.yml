@@ -1,0 +1,83 @@
+# =============================================================
+#  Portafolio personal — Cristian Kaled Rodríguez Carrillo
+#  Licenciatura en Ingeniería en Inteligencia Artificial
+# =============================================================
+
+title: Portafolio
+description: Portafolio personal de la licenciatura en Ingeniería en Inteligencia Artificial
+author: Cristian Kaled Rodríguez Carrillo
+lang: es-MX
+
+# Tema (GitHub Pages compila Just the Docs como remote theme)
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+
+# URL del sitio publicado: https://fairlancation.github.io/portafolio_personal/
+url: "https://fairlancation.github.io"
+baseurl: "/portafolio_personal"
+
+# Esquema de color propio: negros y grises con acentos azul y rojo
+# (definido en _sass/color_schemes/portafolio.scss)
+color_scheme: portafolio
+
+# Búsqueda
+search_enabled: true
+search:
+  heading_level: 2
+  previews: 3
+  button: false
+
+# Enlaces superiores (arriba a la derecha)
+aux_links:
+  "Repositorio en GitHub":
+    - "https://github.com/fairlancation/portafolio_personal"
+aux_links_new_tab: true
+
+# Navegación
+nav_sort: case_insensitive
+nav_external_links:
+  - title: "Perfil de GitHub"
+    url: "https://github.com/fairlancation"
+    hide_icon: false
+    opens_in_new_tab: true
+
+# Volver arriba
+back_to_top: true
+back_to_top_text: "Volver arriba"
+
+# Pie de página: se usa _includes/footer_custom.html
+footer_content: ""
+
+# Callouts (bloques de aviso) con los colores del sitio
+callouts_level: loud
+callouts:
+  nota:
+    title: Nota
+    color: blue
+  importante:
+    title: Importante
+    color: red
+  pendiente:
+    title: Pendiente de completar
+    color: grey-dk
+
+# Fragmentos de código copiables
+enable_copy_code_button: true
+
+# URLs limpias (/seccion/ en vez de /seccion.html)
+permalink: pretty
+
+kramdown:
+  syntax_highlighter_opts:
+    block:
+      line_numbers: false
+
+exclude:
+  - "Gemfile"
+  - "Gemfile.lock"
+  - "node_modules"
+  - "vendor"
+  - "README.md"
+  - "LICENSE"

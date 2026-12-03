@@ -1,0 +1,258 @@
+// =============================================================
+//  Estilos propios del portafolio
+//  Paleta: negros/grises + azul + rojo (ver _sass/color_schemes/portafolio.scss)
+// =============================================================
+
+:root {
+  --pf-negro: #0d0e11;
+  --pf-gris-900: #15171c;
+  --pf-gris-850: #1b1e24;
+  --pf-gris-800: #22262d;
+  --pf-gris-700: #2e333c;
+  --pf-gris-500: #6b7280;
+  --pf-gris-300: #a8afba;
+  --pf-gris-100: #e6e8eb;
+  --pf-rojo: #E00034;
+  --pf-rojo-oscuro: #b00028;
+  --pf-rojo-claro: #FFD5DE;
+  --pf-azul: #3b8eff;
+  --pf-azul-claro: #7fb5ff;
+  --pf-azul-oscuro: #1f5fbf;
+  --pf-radio: 12px;
+}
+
+// ---------- Tipografía y jerarquía ----------
+body { letter-spacing: 0.01em; }
+
+.main-content {
+  h1 {
+    font-weight: 800;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid var(--pf-rojo);
+    display: inline-block;
+  }
+  h2 {
+    font-weight: 700;
+    margin-top: 2.2rem;
+    padding-left: 0.6rem;
+    border-left: 4px solid var(--pf-azul);
+  }
+  h3 { font-weight: 700; color: var(--pf-gris-100); }
+  p, li { line-height: 1.7; }
+  hr { border-color: var(--pf-gris-700); }
+}
+
+// ---------- Enlaces ----------
+.main-content a:not(.btn):not(.pf-card) {
+  text-decoration-color: rgba(127, 181, 255, 0.45);
+  &:hover { color: #ffffff; text-decoration-color: var(--pf-rojo); }
+}
+a:focus-visible { outline: 2px solid var(--pf-rojo-claro); outline-offset: 2px; }
+
+// ---------- Barra lateral (menú por materia) ----------
+.side-bar {
+  border-right: 1px solid var(--pf-gris-700);
+}
+.site-title {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 0.6rem;
+    border-radius: 50%;
+    background: var(--pf-rojo);
+    box-shadow: 14px 0 0 var(--pf-azul);
+    vertical-align: middle;
+    margin-right: 1.4rem;
+  }
+}
+
+.nav-list .nav-list-item {
+  .nav-list-link {
+    border-radius: 8px;
+    color: var(--pf-gris-100);
+    &:hover { background-image: none; background-color: var(--pf-gris-800); }
+    &.active {
+      background-image: none;
+      background-color: var(--pf-gris-800);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--pf-rojo);
+    }
+  }
+  .nav-list-expander { color: var(--pf-azul-claro); }
+}
+// Las materias (primer nivel con subpáginas) en negritas
+.site-nav > .nav-list > .nav-list-item > .nav-list-expander + .nav-list-link {
+  font-weight: 700;
+}
+
+// ---------- Botones ----------
+.btn-primary {
+  background-color: var(--pf-rojo);
+  background-image: none;
+  &:hover { background-color: var(--pf-rojo-oscuro); background-image: none; }
+}
+.btn-azul {
+  @extend .btn;
+  color: #ffffff !important;
+  background-color: var(--pf-azul-oscuro);
+  &:hover { background-color: var(--pf-azul); }
+}
+
+// ---------- Portada ----------
+.pf-hero {
+  padding: 1.6rem 1.8rem;
+  margin: 1rem 0 2rem;
+  border-radius: var(--pf-radio);
+  background:
+    linear-gradient(135deg, rgba(224, 0, 52, 0.16), transparent 45%),
+    linear-gradient(315deg, rgba(59, 142, 255, 0.16), transparent 45%),
+    var(--pf-gris-850);
+  border: 1px solid var(--pf-gris-700);
+
+  .pf-hero__nombre { font-size: 1.9rem; font-weight: 800; color: #ffffff; margin: 0; line-height: 1.25; }
+  .pf-hero__carrera { color: var(--pf-azul-claro); font-weight: 600; margin: 0.3rem 0 0.8rem; }
+  p { margin-bottom: 0.4rem; }
+}
+
+// ---------- Rejilla de tarjetas ----------
+.pf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 2rem;
+}
+.pf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--pf-radio);
+  background: var(--pf-gris-850);
+  border: 1px solid var(--pf-gris-700);
+  border-top: 4px solid var(--pf-azul);
+  color: var(--pf-gris-100) !important;
+  text-decoration: none !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &.pf-card--rojo { border-top-color: var(--pf-rojo); }
+  &.pf-card--gris { border-top-color: var(--pf-gris-500); }
+
+  .pf-card__titulo { font-weight: 800; font-size: 1.05rem; color: #ffffff; }
+  .pf-card__texto { font-size: 0.9rem; color: var(--pf-gris-300); line-height: 1.5; }
+  .pf-card__meta { margin-top: auto; padding-top: 0.4rem; font-size: 0.8rem; color: var(--pf-azul-claro); }
+}
+a.pf-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--pf-gris-500);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+// ---------- Etiquetas (tecnologías) ----------
+.pf-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 1.2rem; }
+.pf-tag {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(59, 142, 255, 0.14);
+  color: var(--pf-azul-claro);
+  border: 1px solid rgba(59, 142, 255, 0.35);
+  &.pf-tag--rojo {
+    background: rgba(224, 0, 52, 0.14);
+    color: var(--pf-rojo-claro);
+    border-color: rgba(224, 0, 52, 0.4);
+  }
+}
+
+// ---------- Ficha de proyecto ----------
+.pf-ficha {
+  width: 100%;
+  th { width: 30%; color: var(--pf-gris-300); }
+}
+
+// ---------- Espacios pendientes de completar ----------
+.pf-pendiente {
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+  border-radius: var(--pf-radio);
+  border: 2px dashed var(--pf-gris-500);
+  background: repeating-linear-gradient(
+    -45deg, var(--pf-gris-850), var(--pf-gris-850) 12px, var(--pf-gris-900) 12px, var(--pf-gris-900) 24px
+  );
+  color: var(--pf-gris-300);
+  font-style: italic;
+}
+
+// ---------- Figuras ----------
+.pf-figura {
+  margin: 1.2rem 0 1.8rem;
+  img {
+    display: block;
+    width: 100%;
+    border-radius: var(--pf-radio);
+    border: 1px solid var(--pf-gris-700);
+    background: #ffffff;
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--pf-gris-300);
+    strong { color: var(--pf-rojo-claro); }
+  }
+}
+
+// ---------- Visor de PDF ----------
+.pf-pdf {
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--pf-gris-700);
+  border-radius: var(--pf-radio);
+  background: var(--pf-gris-850);
+}
+
+// ---------- Ruta (lista de estaciones) ----------
+.pf-ruta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+  li {
+    margin: 0;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+    background: var(--pf-gris-800);
+    font-size: 0.82rem;
+    &::before { content: none !important; }
+    &:first-child { box-shadow: inset 0 -2px 0 var(--pf-azul); }
+    &:last-child { box-shadow: inset 0 -2px 0 var(--pf-rojo); }
+  }
+}
+
+// ---------- Código ----------
+div.highlighter-rouge, figure.highlight { border-radius: 10px; }
+details {
+  margin: 1rem 0;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--pf-gris-850);
+  border: 1px solid var(--pf-gris-700);
+  summary { cursor: pointer; font-weight: 700; color: var(--pf-azul-claro); }
+}
+
+// ---------- Pie de página ----------
+.site-footer { color: var(--pf-gris-300); }
+.pf-footer {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--pf-gris-300);
+  p { margin: 0.2rem 0; }
+  a { color: var(--pf-azul-claro); }
+  .pf-footer__fecha { font-size: 0.78rem; color: var(--pf-gris-500); }
+}
